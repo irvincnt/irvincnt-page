@@ -32,6 +32,28 @@ export default function PortfolioClient() {
   const exp = experiences[lang];
   const proj = projects[lang];
 
+  // Mouse-follow spotlight effect
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      document.documentElement.style.setProperty("--mouse-x", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--mouse-y", `${e.clientY}px`);
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  // Console easter egg
+  useEffect(() => {
+    console.log(
+      "%c👋 Hey, fellow developer!",
+      "font-size: 16px; font-weight: bold; color: #fde68a;"
+    );
+    console.log(
+      "%cCurious about the code? → github.com/irvincnt",
+      "font-size: 12px; color: #94a3b8;"
+    );
+  }, []);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -74,7 +96,7 @@ export default function PortfolioClient() {
             onJump={scrollToSection}
           />
 
-          <main className="pt-24 lg:w-1/2 lg:py-24">
+          <main className="pt-24 pb-20 lg:w-1/2 lg:py-24 lg:pb-24">
             <About
               about={t.about}
               lang={lang}
@@ -87,35 +109,33 @@ export default function PortfolioClient() {
 
             <footer className="max-w-md pb-16 text-sm text-slate-500 sm:pb-0 relative z-10">
               <p>
-                {t.footer}
-                {lang === "es"
-                  ? ". Construido con"
-                  : "Built with"}{" "}
+                {t.footer.credit}. {t.footer.builtWith}{" "}
                 <a
                   href="https://nextjs.org/"
-                  className="font-medium text-slate-400 hover:text-teal-300 focus-visible:text-teal-300"
+                  className="font-medium text-slate-400 hover:text-amber-200 focus-visible:text-amber-200 transition-colors"
                   target="_blank"
                   rel="noreferrer noopener"
                 >
                   Next.js
                 </a>{" "}
-                {lang === "es" ? "y" : "and"}{" "}
+                {t.footer.and}{" "}
                 <a
                   href="https://tailwindcss.com/"
-                  className="font-medium text-slate-400 hover:text-teal-300 focus-visible:text-teal-300"
+                  className="font-medium text-slate-400 hover:text-amber-200 focus-visible:text-amber-200 transition-colors"
                   target="_blank"
                   rel="noreferrer noopener"
                 >
                   Tailwind CSS
                 </a>
-                , {lang === "es" ? "desplegado en" : "deployed on"} <a href="https://vercel.com/" className="font-medium text-slate-400 hover:text-teal-300 focus-visible:text-teal-300" target="_blank" rel="noreferrer noopener">Vercel</a>.
+                , {t.footer.deployedOn}{" "}
                 <a
                   href="https://vercel.com/"
-                  className="font-medium text-slate-400 hover:text-teal-300 focus-visible:text-teal-300"
+                  className="font-medium text-slate-400 hover:text-amber-200 focus-visible:text-amber-200 transition-colors"
                   target="_blank"
                   rel="noreferrer noopener"
                 >
-                   </a>
+                  Vercel
+                </a>.
               </p>
             </footer>
           </main>

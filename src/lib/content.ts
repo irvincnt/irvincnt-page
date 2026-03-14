@@ -33,7 +33,12 @@ export const translations = {
       title: "Educación",
       degree: "Ingeniería en Sistemas Computacionales",
     },
-    footer: "Diseñado y construido por Irvin Contreras",
+    footer: {
+      credit: "Diseñado y construido por Irvin Contreras",
+      builtWith: "Construido con",
+      and: "y",
+      deployedOn: "desplegado en",
+    },
   },
   en: {
     nav: {
@@ -67,7 +72,12 @@ export const translations = {
       title: "Education",
       degree: "Computer Systems Engineering",
     },
-    footer: "Designed & Built by Irvin Contreras",
+    footer: {
+      credit: "Designed & Built by Irvin Contreras",
+      builtWith: "Built with",
+      and: "and",
+      deployedOn: "deployed on",
+    },
   },
 } as const;
 

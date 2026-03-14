@@ -18,9 +18,15 @@ const ScrambledText = ({
 }) => {
   const rootRef = useRef(null);
   const charsRef = useRef([]);
+  const rectsCache = useRef([]);
+  const rafId = useRef(null);
+  const lastEvent = useRef(null);
 
   useEffect(() => {
     if (!rootRef.current) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
     const split = SplitText.create(rootRef.current.querySelector('p'), {
       type: 'chars',
@@ -35,11 +41,25 @@ const ScrambledText = ({
       });
     });
 
-    const handleMove = e => {
-      charsRef.current.forEach(c => {
+    // Cache bounding rects — recompute on resize only
+    const cacheRects = () => {
+      rectsCache.current = charsRef.current.map(c => {
         const { left, top, width, height } = c.getBoundingClientRect();
-        const dx = e.clientX - (left + width / 2);
-        const dy = e.clientY - (top + height / 2);
+        return { cx: left + width / 2, cy: top + height / 2 };
+      });
+    };
+    cacheRects();
+
+    const processMove = () => {
+      const e = lastEvent.current;
+      if (!e) return;
+      rafId.current = null;
+
+      charsRef.current.forEach((c, i) => {
+        const rect = rectsCache.current[i];
+        if (!rect) return;
+        const dx = e.clientX - rect.cx;
+        const dy = e.clientY - rect.cy;
         const dist = Math.hypot(dx, dy);
 
         if (dist < radius) {
@@ -57,11 +77,21 @@ const ScrambledText = ({
       });
     };
 
+    const handleMove = e => {
+      lastEvent.current = e;
+      if (!rafId.current) {
+        rafId.current = requestAnimationFrame(processMove);
+      }
+    };
+
     const el = rootRef.current;
     el.addEventListener('pointermove', handleMove);
+    window.addEventListener('resize', cacheRects);
 
     return () => {
       el.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('resize', cacheRects);
+      if (rafId.current) cancelAnimationFrame(rafId.current);
       split.revert();
     };
   }, [radius, duration, speed, scrambleChars]);
